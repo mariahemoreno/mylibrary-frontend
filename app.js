@@ -30,7 +30,10 @@ function renderProducts(items) {
             <strong>${escapeHtml(String(name))}</strong>
             <div class="product-meta">Precio: ${escapeHtml(String(price))} | Stock: ${escapeHtml(String(stock))}</div>
           </div>
-          ${id ? `<button class="delete-btn" data-id="${escapeHtml(String(id))}">Eliminar</button>` : ""}
+          <div class="actions">
+            ${id ? `<button class="edit-btn" data-id="${escapeHtml(String(id))}" data-name="${escapeHtml(String(name))}" data-price="${escapeHtml(String(item.price ?? ""))}" data-stock="${escapeHtml(String(item.stock ?? ""))}">Editar</button>` : ""}
+            ${id ? `<button class="delete-btn" data-id="${escapeHtml(String(id))}">Eliminar</button>` : ""}
+          </div>
         </div>
       `;
     })
@@ -83,16 +86,53 @@ productForm.addEventListener("submit", async (e) => {
 });
 
 productsList.addEventListener("click", async (e) => {
-  const btn = e.target.closest(".delete-btn");
-  if (!btn) return;
-  const id = btn.dataset.id;
+  // 1. Manejador para Eliminar
+  const deleteBtn = e.target.closest(".delete-btn");
+  if (deleteBtn) {
+    const id = deleteBtn.dataset.id;
 
-  try {
-    const res = await fetch(`${PRODUCTS_URL}/${id}`, { method: "DELETE" });
-    if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
-    await fetchProducts();
-  } catch (err) {
-    setStatus(`No se pudo eliminar: ${err.message}`, "error");
+    try {
+      const res = await fetch(`${PRODUCTS_URL}/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+      await fetchProducts();
+    } catch (err) {
+      setStatus(`No se pudo eliminar: ${err.message}`, "error");
+    }
+    return;
+  }
+
+  // 2. Manejador para Editar (precio y stock)
+  const editBtn = e.target.closest(".edit-btn");
+  if (editBtn) {
+    const id = editBtn.dataset.id;
+    const currentName = editBtn.dataset.name;
+    const currentPrice = editBtn.dataset.price;
+    const currentStock = editBtn.dataset.stock;
+
+    const newPriceInput = prompt(`Nuevo precio para "${currentName}":`, currentPrice);
+    if (newPriceInput === null) return;
+
+    const newStockInput = prompt(`Nuevo stock para "${currentName}":`, currentStock);
+    if (newStockInput === null) return;
+
+    const payload = {
+      name: currentName,
+      price: Number(newPriceInput),
+      stock: Number(newStockInput),
+    };
+
+    try {
+      // Si tu backend usa PATCH en lugar de PUT, cambia method: "PUT" por method: "PATCH"
+      const res = await fetch(`${PRODUCTS_URL}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+      await fetchProducts();
+    } catch (err) {
+      setStatus(`No se pudo actualizar el producto: ${err.message}`, "error");
+    }
   }
 });
 
