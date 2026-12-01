@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyLibrary Frontend</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>MyLibrary — Catálogo de Productos</h1>
+      <p class="subtitle">Conectado a la API en Render</p>
+      <div id="status-banner" class="status">Verificando conexión con la API...</div>
+    </header>
+
+    <section class="card">
+      <h2>Agregar producto</h2>
+      <form id="product-form" class="form-grid">
+        <input type="text" id="name" placeholder="Nombre del producto (ej. Libro TypeScript)" required />
+        <input type="number" id="price" step="0.01" min="0" placeholder="Precio (ej. 45000)" required />
+        <input type="number" id="stock" min="0" placeholder="Stock (ej. 10)" required />
+        <button type="submit">Guardar producto</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Productos registrados</h2>
+        <button type="button" id="refresh-btn" class="secondary-btn">Actualizar</button>
+      </div>
+      <div id="products-list" class="products-grid"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
